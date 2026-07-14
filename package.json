@@ -4,7 +4,14 @@
   "description": "A personal capabilities MCP server for Petr Korolev: query his background and get attested, proof-linked evidence of the software he has built. An accountability bridge, connect it and ask.",
   "type": "module",
   "bin": { "about-petr": "server.mjs" },
-  "scripts": { "start": "node server.mjs", "check": "node check.mjs", "test": "node test.mjs" },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node check.mjs",
+    "test": "node test-privacy.mjs && node test-honesty.mjs && node test-experience.mjs",
+    "test:privacy": "node test-privacy.mjs",
+    "test:honesty": "node test-honesty.mjs",
+    "test:experience": "node test-experience.mjs"
+  },
   "license": "MIT",
   "dependencies": { "@modelcontextprotocol/sdk": "^1.0.0" }
 }
