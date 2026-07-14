@@ -1,0 +1,10 @@
+{
+  "name": "about-petr",
+  "version": "0.1.0",
+  "description": "A personal capabilities MCP server for Petr Korolev: query his background and get attested, proof-linked evidence of the software he has built. An accountability bridge, connect it and ask.",
+  "type": "module",
+  "bin": { "about-petr": "server.mjs" },
+  "scripts": { "start": "node server.mjs", "check": "node check.mjs" },
+  "license": "MIT",
+  "dependencies": { "@modelcontextprotocol/sdk": "^1.0.0" }
+}

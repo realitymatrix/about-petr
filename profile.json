@@ -1,0 +1,157 @@
+{
+  "name": "Petr Korolev",
+  "headline": "AI / ML engineer: computer vision, 3D reconstruction, real-time streaming, and agentic AI infrastructure",
+  "location": "Burnaby, BC, Canada (Greater Vancouver)",
+  "status": "Open to work. Interests: computer vision, ML, 3D reconstruction / neural rendering, edge/inference optimization, agentic AI, AI evaluation, spatial AI. Open to remote-Canada, Greater-Vancouver onsite, and remote-US (TN-eligible).",
+  "summary": "Founder-engineer with roughly six years across production computer vision, 3D machine perception, and, most recently, agentic-AI infrastructure. Built a shipped video-to-3D reconstruction product with a live WebGL viewer and a real-time WebRTC streaming pipeline; open-sourced a consent plane for AI agents (an MCP consent gateway, a human-in-the-loop file broker, and a small tool-use protocol). Five prior years as an SDET designing computer-vision defect-detection algorithms and evaluation/quality-gate systems in an FDA-regulated pipeline.",
+  "contact": {
+    "email": "peterkorolev95@gmail.com",
+    "github": "https://github.com/realitymatrix",
+    "linkedin": "https://linkedin.com/in/petrkorolev",
+    "portfolio": "https://spacialintelligencelabs.com/cloud"
+  },
+  "proof_tiers": {
+    "public": "Clickable and verifiable right now (public repo, live demo, or launched product).",
+    "private-on-request": "Real code in a private repository; verifiable via a screen-share or an access grant on request.",
+    "reference": "Attestable by professional references / employment record; the code is proprietary and not public."
+  },
+  "experience": [
+    {
+      "role": "Founder & AI/ML Engineer",
+      "org": "Spacial Intelligence Labs / OpenStrate",
+      "dates": "Feb 2026 - Present",
+      "location": "Burnaby, BC",
+      "summary": "Built a machine-perception stack end to end: monocular video and images into 3D scenes, a WebGL viewer, a real-time WebRTC streaming pipeline, and an agent layer on top. Also built and open-sourced agent-governance infrastructure.",
+      "highlights": [
+        "Shipped a video-to-3D reconstruction product (Sensing-as-a-Service) with a live browser viewer and reconstruction API; launched on Product Hunt as OpenStrate Neural Machine Perception (~100 prototype users).",
+        "Built a real-time WebRTC pipeline (GStreamer to WebRTC, ICE/DTLS/RTP, data channels, TensorRT-attached video) and a WebGL/Three.js viewport that loads GLB assets and renders reconstructed scenes.",
+        "Open-sourced a consent plane for AI agents: an MCP consent gateway, a human-in-the-loop file broker, a governed agentic browser, and a tool-use protocol.",
+        "Neural rendering (NeRF, 3D Gaussian Splatting) and diffusion-based generation; GPU/CUDA and edge/on-device optimization (quantization, pruning, ONNX Runtime, TensorRT)."
+      ]
+    },
+    {
+      "role": "Sr. SDET, Computer Vision for Inspection",
+      "org": "Align Technology (Invisalign)",
+      "dates": "Dec 2020 - Feb 2026",
+      "location": "Remote from BC",
+      "summary": "Designed computer-vision algorithms for geometric defect detection over 3D scan data, and the evaluation/quality-gate systems around them, in an FDA-regulated pipeline.",
+      "highlights": [
+        "Designed CV algorithms that detect geometric defects in aligners from 3D scan data, reducing escaped geometric defects to 0%.",
+        "Built a statistical accept/reject evaluation layer for non-deterministic outputs (the same discipline as evals for LLM systems).",
+        "Productionized the CV inspection system as release-blocking CI quality gates across 15 product releases, partnering with product, release-engineering, and regulatory stakeholders.",
+        "Built UI/automation test suites with Playwright, Cypress, and Selenium."
+      ]
+    },
+    {
+      "role": "Industrial Integration Engineer (Co-op)",
+      "org": "Unity Technologies",
+      "dates": "Sep 2019 - Mar 2020",
+      "location": "Port Coquitlam, BC",
+      "summary": "Embedded software and the first software test plan for patented heads-up-display / holographic AR hardware.",
+      "highlights": [
+        "Built embedded software for patented heads-up-display hardware.",
+        "Authored the first software test plan for holographic augmented-reality applications."
+      ]
+    }
+  ],
+  "education": [
+    { "degree": "B.Eng, Mechanical Engineering", "school": "University of Victoria", "dates": "2015 - 2020" }
+  ],
+  "projects": [
+    {
+      "name": "consent-gateway",
+      "role": "Creator",
+      "summary": "An MCP proxy that routes every agent tool call through allow/consent/deny policy, with native human consent and hash-chained receipts. Implements the Consent Request Protocol.",
+      "tech": ["Node.js", "Model Context Protocol", "policy engine", "hash-chained audit"],
+      "proof_tier": "public",
+      "evidence": ["https://github.com/realitymatrix/consent-gateway"]
+    },
+    {
+      "name": "upload-bridge",
+      "role": "Creator",
+      "summary": "Human-in-the-loop file uploads for AI browser agents: the agent requests, a human approves in a native Windows dialog, deny-by-default, every action logged.",
+      "tech": ["Node.js", "Chrome extension", "WPF/XAML native UI", "WebSocket"],
+      "proof_tier": "public",
+      "evidence": ["https://github.com/realitymatrix/upload-bridge"]
+    },
+    {
+      "name": "consent-request-protocol",
+      "role": "Author",
+      "summary": "An open, transport-neutral protocol (JSON schemas) for agent-requested, human-approved, receipt-producing actions. UAC for AI agents.",
+      "tech": ["specification", "JSON Schema", "MCP + HTTP bindings"],
+      "proof_tier": "public",
+      "evidence": ["https://github.com/realitymatrix/consent-request-protocol"]
+    },
+    {
+      "name": "web-actor",
+      "role": "Creator",
+      "summary": "A governed agentic browser: a Playwright browser exposed as MCP tools, run behind consent-gateway so navigation/reads flow freely but submit/upload require human consent.",
+      "tech": ["Node.js", "Playwright", "Model Context Protocol"],
+      "proof_tier": "private-on-request",
+      "evidence": ["Built and committed; public release pending. Demoable on request."]
+    },
+    {
+      "name": "OpenStrate Neural Machine Perception (osn)",
+      "role": "Founder / sole engineer",
+      "summary": "Real-time video-to-3D reconstruction platform: monocular depth + neural reconstruction, a WebGL viewport (GLB), and a low-latency WebRTC streaming pipeline (GStreamer, ICE/DTLS/RTP, TensorRT-attached video). ~674 commits.",
+      "tech": ["Python", "Rust", "JavaScript/TypeScript", "WebRTC", "WebGL/Three.js", "GStreamer", "TensorRT", "NeRF / Gaussian Splatting"],
+      "proof_tier": "public + private-on-request",
+      "evidence": [
+        "https://spacialintelligencelabs.com/cloud (live browser viewer + reconstruction API)",
+        "https://www.producthunt.com/products/openstrate-neural-machine-perception (launched product)",
+        "Private monorepo github.com/openstrate/osn (WebRtcSession, tensorrt-attached WebRTC service, openstrate-viewport) - access on request"
+      ]
+    },
+    {
+      "name": "OpenStrate distributed edge platform",
+      "role": "Founder / sole engineer",
+      "summary": "A distributed edge data-processing platform: satellite edge nodes, a global node-discovery service, reservation/scheduling back end, OCI-compliant registry, and a custom performance-monitoring stack.",
+      "tech": ["Go", "Python", "Docker / OCI", "distributed systems", "Kubernetes"],
+      "proof_tier": "public + private-on-request",
+      "evidence": [
+        "https://github.com/openstrate (public Python components)",
+        "Private Go monorepo (openstrate-network, ~1.6K LOC Go: node-discovery, scheduling, OCI handlers) - access on request"
+      ]
+    },
+    {
+      "name": "3D / perception / edge open-source builds",
+      "role": "Contributor / maintainer of builds",
+      "summary": "Open3D and Open3D-ML (3D data processing), librealsense (Intel RealSense depth), jetson-containers (NVIDIA Jetson edge ML), and a WebRTC arm64 build. Demonstrates 3D data processing, depth sensing, and edge ML tooling.",
+      "tech": ["C++", "Python", "CUDA", "Docker", "NVIDIA Jetson"],
+      "proof_tier": "public",
+      "evidence": ["https://github.com/realitymatrix?tab=repositories"]
+    },
+    {
+      "name": "Align CV inspection system",
+      "role": "Sr. SDET / CV algorithm designer",
+      "summary": "Computer-vision geometric-defect-detection algorithms plus a statistical accept/reject evaluation layer and release-blocking CI quality gates, in an FDA-regulated pipeline.",
+      "tech": ["Python", "computer vision", "3D scan data", "statistical evaluation", "CI/CD"],
+      "proof_tier": "reference",
+      "evidence": ["Proprietary to Align Technology; verifiable via professional references."]
+    }
+  ],
+  "skills": [
+    { "skill": "Agentic AI / LLM agents / tool & function calling / multi-step orchestration", "evidence_projects": ["consent-gateway", "web-actor", "OpenStrate Neural Machine Perception (osn)"], "proof_tier": "public" },
+    { "skill": "Model Context Protocol (MCP)", "evidence_projects": ["consent-gateway", "web-actor", "consent-request-protocol"], "proof_tier": "public" },
+    { "skill": "Human-in-the-loop / consent / guardrails / auditable agent actions", "evidence_projects": ["consent-gateway", "upload-bridge", "consent-request-protocol"], "proof_tier": "public" },
+    { "skill": "Real-time WebRTC streaming (GStreamer, ICE/DTLS/RTP, data channels, TensorRT-attached)", "evidence_projects": ["OpenStrate Neural Machine Perception (osn)"], "proof_tier": "public + private-on-request" },
+    { "skill": "WebGL / Three.js real-time 3D viewport rendering / GLB", "evidence_projects": ["OpenStrate Neural Machine Perception (osn)"], "proof_tier": "public + private-on-request" },
+    { "skill": "Neural rendering (NeRF, 3D Gaussian Splatting, diffusion) / image-video-to-3D reconstruction", "evidence_projects": ["OpenStrate Neural Machine Perception (osn)"], "proof_tier": "public" },
+    { "skill": "3D data processing / depth sensing / point clouds", "evidence_projects": ["3D / perception / edge open-source builds"], "proof_tier": "public" },
+    { "skill": "Edge / on-device ML optimization (quantization, pruning, ONNX Runtime, TensorRT, NVIDIA Jetson)", "evidence_projects": ["OpenStrate Neural Machine Perception (osn)", "3D / perception / edge open-source builds"], "proof_tier": "public + private-on-request" },
+    { "skill": "GPU / CUDA C++ / tensor-core optimization", "evidence_projects": ["OpenStrate Neural Machine Perception (osn)", "3D / perception / edge open-source builds"], "proof_tier": "public + private-on-request", "note": "C++ experience is CUDA C++ (GPU kernels), not broad production/systems C++." },
+    { "skill": "Distributed systems / Docker / OCI / Kubernetes / Go + Python", "evidence_projects": ["OpenStrate distributed edge platform"], "proof_tier": "public + private-on-request", "note": "Public OpenStrate repos are the Python side; the Go code is in a private monorepo (access on request)." },
+    { "skill": "Computer vision (geometric defect detection, inspection over 3D scan data)", "evidence_projects": ["Align CV inspection system"], "proof_tier": "reference", "note": "Align CV was geometric/classical over 3D scan data; deep-learning CV depth is primarily the founder period." },
+    { "skill": "ML evaluation / statistical accept-reject / evals & testing for non-deterministic outputs", "evidence_projects": ["Align CV inspection system", "OpenStrate Neural Machine Perception (osn)"], "proof_tier": "reference + public" },
+    { "skill": "SDET / test automation (Playwright, Cypress, Selenium) / release-blocking CI quality gates", "evidence_projects": ["Align CV inspection system"], "proof_tier": "reference" },
+    { "skill": "RAG / LangChain / Azure AI / vector databases", "evidence_projects": ["OpenStrate Neural Machine Perception (osn)"], "proof_tier": "private-on-request" },
+    { "skill": "Languages: Python, JavaScript/TypeScript, Rust, CUDA C++", "evidence_projects": ["OpenStrate Neural Machine Perception (osn)", "consent-gateway", "3D / perception / edge open-source builds"], "proof_tier": "public + private-on-request" }
+  ],
+  "honesty_notes": [
+    "C++ experience is CUDA C++ (GPU kernels), not broad production or distributed-systems C++.",
+    "No formal people-management or direct reports; experience is tech-lead / mentor, not manager.",
+    "Deep-learning computer-vision depth is primarily the founder period; the Align CV work was geometric/classical over 3D scan data.",
+    "Go: experience building applications with Go and Python, not years of production Go (public OpenStrate repos are Python; the Go code is a private monorepo).",
+    "Some of the strongest evidence (OpenStrate osn, the Go monorepo) is in private repositories, available for verification via screen-share or access grant on request."
+  ]
+}
