@@ -30,25 +30,86 @@ server helps carry it. Ask what he can do; get back where he did it.
 The server is read-only and states its own limitations (`honesty_notes`): it will
 tell you what Petr does *not* claim as readily as what he does.
 
-## Connect it
+## Connecting this server
 
-Add to your MCP client config (e.g. `.mcp.json` / `claude_desktop_config.json`):
+This is a standard [Model Context Protocol](https://modelcontextprotocol.io) stdio
+server. Connect it to any MCP client (Claude Desktop, Claude Code, the Claude Agent
+SDK, Cursor, etc.) in a few steps.
 
+### Prerequisites
+- **Node.js 18+** (`node --version` to check; install from nodejs.org)
+- **git**
+
+### 1. Get the server
+
+```bash
+git clone https://github.com/realitymatrix/about-petr
+cd about-petr
+npm install
+```
+
+Note the **absolute path** to `server.mjs` (you will paste it below). Example:
+`C:/Users/you/about-petr/server.mjs` or `/home/you/about-petr/server.mjs`.
+
+### 2. Add it to your client
+
+**Claude Code** (CLI or IDE) — one command:
+```bash
+claude mcp add about-petr -- node /absolute/path/to/about-petr/server.mjs
+```
+Start a new session, run `/mcp`, and confirm `about-petr` is connected.
+
+**Claude Desktop** — Settings → Developer → **Edit Config** (opens
+`claude_desktop_config.json`; on Windows it is at `%APPDATA%\Claude\`, on macOS at
+`~/Library/Application Support/Claude/`). Merge in:
+```json
+{
+  "mcpServers": {
+    "about-petr": {
+      "command": "node",
+      "args": ["C:/absolute/path/to/about-petr/server.mjs"]
+    }
+  }
+}
+```
+**Fully quit and reopen** Claude Desktop. The tools/plug icon should show it connected.
+
+**Any MCP client via `.mcp.json`** (Claude Code project config, Cursor, ...):
+```json
+{ "mcpServers": { "about-petr": { "command": "node", "args": ["/absolute/path/to/about-petr/server.mjs"] } } }
+```
+
+**Claude Agent SDK** (programmatic) — register it as a stdio MCP server in your
+agent's `mcpServers` config using the same `command` / `args`.
+
+### 3. Verify it connected
+- In Claude Code: `/mcp` lists `about-petr` and its 8 tools.
+- Standalone smoke test: `npm run check` (connects as a client and calls the tools).
+
+### 4. Ask it things
+Talk to your assistant naturally once it is connected:
+- "What is Petr's WebRTC experience? Show me the proof."
+- "Here is a job description: [paste]. Does Petr match it, and where are the gaps?"
+- "List the software Petr has built, with links."
+- "Verify that Petr has agentic-AI and MCP experience."
+
+### Troubleshooting
+- **`command not found: node`** — install Node.js 18+ and reopen your terminal/app.
+- **Server will not connect** — use an ABSOLUTE path to `server.mjs`, and make sure
+  you ran `npm install` in the folder.
+- **Windows paths in JSON** — use forward slashes (`C:/Users/.../server.mjs`) or
+  escaped backslashes (`C:\\Users\\...`).
+- **Claude Desktop config edits not applying** — fully quit (not just close the
+  window) and reopen; check the JSON is valid (no trailing commas).
+
+### Easiest sharing (once published to npm)
+The whole thing collapses to one line, no clone or install:
 ```json
 { "mcpServers": { "about-petr": { "command": "npx", "args": ["-y", "about-petr"] } } }
 ```
 
-(`npx` form works once published to npm.) Or run it from a clone:
-
-```bash
-git clone https://github.com/realitymatrix/about-petr && cd about-petr && npm install
-```
-```json
-{ "mcpServers": { "about-petr": { "command": "node", "args": ["/path/to/about-petr/server.mjs"] } } }
-```
-
-Then just ask your assistant: *"What's Petr's WebRTC experience?"*, *"Does he match
-this job description?"*, *"Show me the code behind his agentic-AI work."*
+Then just ask: *"What's Petr's WebRTC experience?"*, *"Does he match this job
+description?"*, *"Show me the code behind his agentic-AI work."*
 
 ## Data
 
