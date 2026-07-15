@@ -125,11 +125,18 @@ const history = [];
 // HTML is escaped BEFORE any markdown transforms, so model output cannot inject markup.
 function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 function inlineMd(s) {
-  return s
-    .replace(/`([^`\n]+)`/g, (_, c) => "<code>" + c + "</code>")
-    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>")
-    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  // Stash code spans and links first so later transforms (and each other) can't mangle them.
+  const stash = [];
+  const keep = (html) => "\u0000" + (stash.push(html) - 1) + "\u0000";
+  s = s.replace(/`([^`\n]+)`/g, (_, c) => keep("<code>" + c + "</code>"));
+  s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g,
+    (_, t, u) => keep('<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + "</a>"));
+  // Bare URLs -> clickable (trailing punctuation left outside the link)
+  s = s.replace(/https?:\/\/[^\s<>()\u0000]*[^\s<>()\u0000.,;:!?']/g,
+    (u) => keep('<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + u + "</a>"));
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+       .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
+  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => stash[i]);
 }
 function renderMd(text) {
   const parts = esc(text).split(/```(?:[a-zA-Z0-9_-]*)\n?/); // alternating prose / code
