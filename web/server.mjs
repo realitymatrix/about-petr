@@ -48,7 +48,10 @@ const vertex = new VertexAI({ project: PROJECT, location: LOCATION });
 const model = vertex.getGenerativeModel({
   model: MODEL,
   systemInstruction: { role: "system", parts: [{ text: SYSTEM }] },
-  generationConfig: { maxOutputTokens: 1024, temperature: 0.3 },
+  // 2.5-flash thinks by default and thinking tokens count against maxOutputTokens,
+  // which silently truncated answers mid-sentence at 1024. This is grounded factual
+  // Q&A over a small profile, so thinking buys nothing: disable it and leave headroom.
+  generationConfig: { maxOutputTokens: 4096, temperature: 0.3, thinkingConfig: { thinkingBudget: 0 } },
 });
 
 const app = express();
@@ -190,7 +193,15 @@ app.post("/api/ask", async (req, res) => {
       { role: "user", parts: [{ text: question }] },
     ];
     const result = await model.generateContent({ contents });
-    const text = result.response.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") || "(no answer)";
+    const cand = result.response.candidates?.[0];
+    let text = cand?.content?.parts?.map((p) => p.text).join("") || "(no answer)";
+    // Never hand back a silently amputated answer: say so plainly.
+    if (cand?.finishReason === "MAX_TOKENS") {
+      console.warn("[ask-petr] MAX_TOKENS hit; usage:", JSON.stringify(result.response.usageMetadata));
+      text += "\n\n*(This answer was cut short at the length limit. Ask for a specific part and I can go deeper.)*";
+    } else if (cand?.finishReason && cand.finishReason !== "STOP") {
+      console.warn("[ask-petr] finishReason:", cand.finishReason);
+    }
     res.json({ answer: text });
   } catch (e) {
     console.error("[ask-petr]", e.message);

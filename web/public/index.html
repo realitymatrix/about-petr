@@ -50,6 +50,11 @@
                     white-space: pre; }
   .agent a { color: var(--accent); word-break: break-all; }
   .agent strong { font-weight: 700; }
+  .agent.pending { color: var(--muted); font-style: italic; }
+  .agent.pending::after { content: ""; animation: dots 1.2s steps(4, end) infinite; }
+  @keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+  @media (prefers-reduced-motion: reduce) { .agent.pending::after { animation: none; content: "..."; } }
+  #log { scroll-margin-bottom: 5rem; }
   form { position: sticky; bottom: 0; background: var(--bg); padding: .6rem 0 1.2rem;
          display: flex; gap: .5rem; }
   input { flex: 1; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 8px;
@@ -174,24 +179,36 @@ function renderMd(text) {
   }
   return html.replace(/(<br>)+$/,"").replace(/^(<br>)+/,"");
 }
+// Scroll the page to the newest content. Waits for layout (and any images/fonts
+// reflowing) so the last message never ends up hidden behind the sticky input bar.
+function scrollToBottom(smooth = true) {
+  requestAnimationFrame(() => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+  });
+}
 function add(role, text, err) {
   const d = document.createElement("div");
   d.className = "msg " + (role === "user" ? "user" : "agent" + (err ? " err" : ""));
   if (role === "agent" && !err) d.innerHTML = renderMd(text);
   else d.textContent = text;
   log.appendChild(d);
-  d.scrollIntoView({ behavior: "smooth", block: "end" });
+  scrollToBottom();
+  setTimeout(() => scrollToBottom(false), 120); // after reflow of long/rendered answers
+  return d;
 }
 async function ask(text) {
   add("user", text); history.push({ role: "user", text });
   send.disabled = true; q.value = "";
+  const pending = add("agent", "Checking the attested profile…");
+  pending.classList.add("pending");
   try {
     const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question: text, history: history.slice(0, -1) }) });
     const j = await r.json();
+    pending.remove();
     if (!r.ok) throw new Error(j.error || r.status);
     add("agent", j.answer); history.push({ role: "agent", text: j.answer });
-  } catch (e) { add("agent", "Error: " + e.message, true); }
+  } catch (e) { pending.remove(); add("agent", "Error: " + e.message, true); }
   send.disabled = false; q.focus();
 }
 f.addEventListener("submit", (e) => { e.preventDefault(); if (q.value.trim()) ask(q.value.trim()); });
