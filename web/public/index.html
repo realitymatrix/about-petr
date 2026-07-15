@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask about Petr Korolev</title>
+<style>
+  :root {
+    --bg: #f7f6f3; --card: #ffffff; --ink: #1e242b; --muted: #5c6670;
+    --accent: #2e5e82; --accent-ink: #ffffff; --line: #e3e0da; --chip: #eef3f7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #14181d; --card: #1d232a; --ink: #e8e6e1; --muted: #9aa4ae;
+            --accent: #6da3c9; --accent-ink: #10151a; --line: #2c343d; --chip: #232d36; }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink);
+         font: 16px/1.55 "Georgia", "Times New Roman", serif;
+         display: flex; flex-direction: column; min-height: 100vh; }
+  header { padding: 2.2rem 1rem 1.2rem; text-align: center; }
+  header h1 { font-size: 1.6rem; font-weight: 600; letter-spacing: .01em; }
+  header p { color: var(--muted); font-size: .95rem; max-width: 34rem; margin: .5rem auto 0;
+             font-family: system-ui, sans-serif; }
+  header a { color: var(--accent); }
+  main { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto; padding: 0 1rem 1rem; }
+  #log { display: flex; flex-direction: column; gap: .8rem; padding: .5rem 0 1rem; }
+  .msg { padding: .75rem 1rem; border-radius: 10px; max-width: 92%;
+         font-family: system-ui, sans-serif; font-size: .95rem; white-space: pre-wrap; }
+  .user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); }
+  .agent { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
+  .agent.err { border-color: #b3554d; color: #b3554d; }
+  form { position: sticky; bottom: 0; background: var(--bg); padding: .6rem 0 1.2rem;
+         display: flex; gap: .5rem; }
+  input { flex: 1; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 8px;
+          background: var(--card); color: var(--ink); font: inherit; font-family: system-ui, sans-serif; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { padding: .7rem 1.2rem; border: 0; border-radius: 8px; background: var(--accent);
+           color: var(--accent-ink); font: 600 .95rem system-ui, sans-serif; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin-top: .9rem; }
+  .chip { background: var(--chip); border: 1px solid var(--line); border-radius: 999px;
+          padding: .3rem .8rem; font: .82rem system-ui, sans-serif; color: var(--muted);
+          cursor: pointer; }
+  .chip:hover { color: var(--ink); border-color: var(--accent); }
+  footer { text-align: center; color: var(--muted); font: .78rem system-ui, sans-serif;
+           padding: 0 1rem 1.4rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ask about Petr Korolev</h1>
+  <p>An AI agent grounded exclusively in Petr's attested professional profile — the same
+     proof-linked data behind his <a href="https://github.com/realitymatrix/about-petr" rel="noopener">about-petr MCP server</a>.
+     If something isn't evidenced, it will say so.</p>
+  <div class="chips">
+    <span class="chip">What CUDA work has he actually authored?</span>
+    <span class="chip">Does he have production web-framework experience?</span>
+    <span class="chip">What can be verified publicly right now?</span>
+    <span class="chip">What are his honest gaps?</span>
+  </div>
+</header>
+<main><div id="log"></div></main>
+<form id="f">
+  <input id="q" placeholder="Ask about Petr's experience..." maxlength="2000" autocomplete="off">
+  <button id="send" type="submit">Ask</button>
+</form>
+<footer>Answers come from attested data with proof tiers; the agent is instructed never to
+  embellish. Contact: peterkorolev95@gmail.com</footer>
+<script>
+const log = document.getElementById("log"), f = document.getElementById("f"),
+      q = document.getElementById("q"), send = document.getElementById("send");
+const history = [];
+function add(role, text, err) {
+  const d = document.createElement("div");
+  d.className = "msg " + (role === "user" ? "user" : "agent" + (err ? " err" : ""));
+  d.textContent = text;
+  log.appendChild(d);
+  d.scrollIntoView({ behavior: "smooth", block: "end" });
+}
+async function ask(text) {
+  add("user", text); history.push({ role: "user", text });
+  send.disabled = true; q.value = "";
+  try {
+    const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: text, history: history.slice(0, -1) }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    add("agent", j.answer); history.push({ role: "agent", text: j.answer });
+  } catch (e) { add("agent", "Error: " + e.message, true); }
+  send.disabled = false; q.focus();
+}
+f.addEventListener("submit", (e) => { e.preventDefault(); if (q.value.trim()) ask(q.value.trim()); });
+document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => ask(c.textContent)));
+// form is outside <main> for sticky layout; move it visually inside
+document.querySelector("main").appendChild(f);
+</script>
+</body>
+</html>

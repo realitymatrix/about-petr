@@ -184,13 +184,16 @@
     {
       "name": "OpenStrate distributed edge platform",
       "role": "Founder / sole engineer",
-      "summary": "A distributed edge data-processing platform: satellite edge nodes, a global node-discovery service, reservation/scheduling back end, OCI-compliant registry, and a custom performance-monitoring stack.",
+      "summary": "A distributed edge data-processing platform: satellite edge nodes, a global node-discovery service, reservation/scheduling back end, OCI-compliant registry, and a custom performance-monitoring stack. Coordination layer runs on FastAPI services with Redis-backed job queues (BLPOP workers, heartbeat state); the uplink service is Flask.",
       "tech": [
         "Go",
         "Python",
         "Docker / OCI",
         "distributed systems",
-        "Kubernetes"
+        "Kubernetes",
+        "FastAPI",
+        "Flask",
+        "Redis (job queues, BLPOP workers, heartbeat state)"
       ],
       "proof_tier": "public + private-on-request",
       "evidence": [
@@ -321,6 +324,15 @@
       ],
       "proof_tier": "private-on-request",
       "note": "Improved 3D reconstruction throughput by 300% by parallelizing workloads onto GPU tensor cores and removing CPU/GPU roundtrips from the pipeline hot path. Multi-stream GPU concurrency via MPS, tuned against VRAM headroom and OOM behaviour."
+    },
+    {
+      "skill": "Python web services (FastAPI, Flask) / Redis / MongoDB / SQLite",
+      "evidence_projects": [
+        "OpenStrate distributed edge platform",
+        "OpenStrate Neural Machine Perception (osn)"
+      ],
+      "proof_tier": "private-on-request",
+      "note": "Production FastAPI at the core of the OpenStrate coordination layer: openstrate-constellation (node discovery) and openstrate-service (scheduling back end) are FastAPI apps using Redis as database and job queue (BLPOP background workers, HSET state, heartbeats, embedded Redis lifecycle management), plus openstrate-security. Flask in production: openstrate-uplink (Flask 3.0), a voice-plugin (Flask + CORS), and Flask servers inside osn (align_server.py, pano_refiner.py, ifc_cloud_viz.py). MongoDB via an Express + Mongoose Node backend (zencode: DAOs, tests). SQLite from Python (tof_server.py) and Rust (video-to-3d-rs dense.rs). NOT evidenced: PostgreSQL/MySQL production tuning, Django."
     },
     {
       "skill": "Distributed systems / Docker / OCI / Kubernetes / Go + Python",

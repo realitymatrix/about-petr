@@ -119,3 +119,26 @@ proof-linked. To update the profile, edit that one file.
 ## License
 
 MIT.
+
+## Ask-Petr web agent (live site)
+
+`web/` is a public chat site where anyone can ask an AI agent about Petr's experience.
+The agent (Vertex AI Gemini on Cloud Run) is grounded EXCLUSIVELY in `profile.json` -- the
+same attested, proof-linked data this MCP server exposes -- and is instructed to answer
+"not evidenced" rather than embellish, to surface honesty notes, and to never produce
+contact details beyond the profile's contact block.
+
+### Deploy (Cloud Run, from a machine with gcloud)
+
+```bash
+gcloud services enable run.googleapis.com aiplatform.googleapis.com cloudbuild.googleapis.com
+gcloud run deploy ask-petr \
+  --source . \
+  --region us-west1 \
+  --allow-unauthenticated \
+  --max-instances 2 \
+  --set-env-vars VERTEX_LOCATION=us-west1,VERTEX_MODEL=gemini-2.0-flash
+```
+
+The Cloud Run service account needs `roles/aiplatform.user`. Guardrails: 16kb body limit,
+20 req / 5 min / IP rate limit, `--max-instances 2`, temperature 0.3, 1024-token answers.
