@@ -132,13 +132,33 @@ contact details beyond the profile's contact block.
 
 ```bash
 gcloud services enable run.googleapis.com aiplatform.googleapis.com cloudbuild.googleapis.com
+
+# One-time: create your token secret (keep it; only you can mint invites)
+test -f ~/.ask-petr-secret || openssl rand -hex 32 > ~/.ask-petr-secret
+
 gcloud run deploy ask-petr \
   --source . \
   --region us-west1 \
   --allow-unauthenticated \
-  --max-instances 2 \
-  --set-env-vars VERTEX_LOCATION=us-west1,VERTEX_MODEL=gemini-2.0-flash
+  --max-instances 1 \
+  --set-env-vars VERTEX_LOCATION=us-west1,VERTEX_MODEL=gemini-2.0-flash,TOKEN_SECRET=$(cat ~/.ask-petr-secret)
 ```
 
 The Cloud Run service account needs `roles/aiplatform.user`. Guardrails: 16kb body limit,
-20 req / 5 min / IP rate limit, `--max-instances 2`, temperature 0.3, 1024-token answers.
+20 req / 5 min / IP rate limit, temperature 0.3, 1024-token answers. `--max-instances 1`
+is required: invite-token redemption state is in-memory.
+
+### Invite-only access
+
+The site is gated: every visitor needs a personal invite link minted by Petr. Tokens are
+HMAC-signed with `TOKEN_SECRET` (so only the secret-holder can mint), expire **24 hours**
+after minting, and are bound to the **first browser session** that opens them; forwarded
+or reused links are refused. `--allow-unauthenticated` stays on at the Cloud Run layer;
+the application enforces the gate (only `/healthz` is open).
+
+Mint an invite on any machine holding `~/.ask-petr-secret`:
+
+```bash
+node web/mint-token.mjs recruiter-acme https://ask-petr-XXXX.run.app
+# prints a one-line link valid for 24h, single session
+```

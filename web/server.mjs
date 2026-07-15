@@ -52,7 +52,78 @@ const model = vertex.getGenerativeModel({
 });
 
 const app = express();
+app.set("trust proxy", true);
 app.use(express.json({ limit: "16kb" }));
+
+// ---- Invite-token gate ----
+// Tokens are minted ONLY by Petr (holder of TOKEN_SECRET) via web/mint-token.mjs:
+//   token = id.label.exp.HMAC-SHA256(id.label.exp)
+// Each token: expires 24h after minting, and is BOUND to the first browser
+// session that redeems it (session cookie, also HMAC-signed). Forwarded or
+// reused links are rejected. Redemptions are in-memory: run max-instances=1.
+const SECRET = process.env.TOKEN_SECRET || "";
+if (!SECRET) console.error("[ask-petr] WARNING: TOKEN_SECRET unset; all access will be denied.");
+const hmac = (s) => crypto.createHmac("sha256", SECRET).update(s).digest("base64url");
+const redeemed = new Map(); // tokenId -> { session, exp, label }
+
+function parseToken(t) {
+  const m = /^([a-f0-9]{12})\.([a-zA-Z0-9_-]{0,32})\.(\d{10,16})\.([A-Za-z0-9_-]{20,})$/.exec(t || "");
+  if (!m) return null;
+  const [, id, label, expStr, sig] = m;
+  try {
+    if (!SECRET || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(hmac(`${id}.${label}.${expStr}`)))) return null;
+  } catch { return null; }
+  const exp = Number(expStr);
+  if (Date.now() > exp) return null;
+  return { id, label, exp };
+}
+function parseSession(c) {
+  const m = /(?:^|;\s*)apsess=([^;]+)/.exec(c || "");
+  if (!m) return null;
+  const [payload, sig] = decodeURIComponent(m[1]).split("~");
+  if (!payload || !sig || !SECRET) return null;
+  try { if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(hmac(payload)))) return null; } catch { return null; }
+  const [sess, tokenId, expStr] = payload.split(".");
+  if (Date.now() > Number(expStr)) return null;
+  const r = redeemed.get(tokenId);
+  if (!r || r.session !== sess) return null;
+  return { sess, tokenId };
+}
+
+app.use((req, res, next) => {
+  if (req.path === "/healthz") return next();
+  // Existing valid session?
+  if (parseSession(req.headers.cookie)) return next();
+  // Token redemption (first visit)
+  const tok = parseToken(req.query.t);
+  if (tok) {
+    const already = redeemed.get(tok.id);
+    if (already) { // token already bound to another browser
+      return res.status(403).type("text/plain").send("This invite link was already used in another browser session. Ask Petr for a fresh link.");
+    }
+    const sess = crypto.randomBytes(12).toString("hex");
+    redeemed.set(tok.id, { session: sess, exp: tok.exp, label: tok.label });
+    console.log(`[ask-petr] token redeemed: id=${tok.id} label=${tok.label}`);
+    const payload = `${sess}.${tok.id}.${tok.exp}`;
+    res.setHeader("Set-Cookie",
+      `apsess=${encodeURIComponent(payload + "~" + hmac(payload))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor((tok.exp - Date.now()) / 1000)}`);
+    return res.redirect("/"); // drop the token from the URL bar
+  }
+  if (req.path === "/" || req.path === "/index.html") {
+    return res.status(401).type("text/html").send(
+      `<!doctype html><meta charset="utf-8"><title>Ask about Petr Korolev</title>
+       <body style="font-family:system-ui;max-width:34rem;margin:15vh auto;padding:0 1rem;color:#1e242b">
+       <h1 style="font-size:1.3rem">This site is invite-only.</h1>
+       <p>Access requires a personal invite link from Petr Korolev. Links are single-session
+       and expire 24 hours after they are issued.</p>
+       <p>Request one: <a href="mailto:peterkorolev95@gmail.com">peterkorolev95@gmail.com</a></p></body>`);
+  }
+  return res.status(401).json({ error: "Invite token required." });
+});
+
+// Periodic cleanup of expired redemptions
+setInterval(() => { const now = Date.now(); for (const [k, v] of redeemed) if (v.exp < now) redeemed.delete(k); }, 60 * 60 * 1000).unref();
+
 app.use(express.static(path.join(__dirname, "public")));
 
 // Cheap in-memory rate limit: 20 requests / 5 min / IP (billing guardrail).
