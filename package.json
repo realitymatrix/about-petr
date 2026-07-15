@@ -9,11 +9,12 @@
   "scripts": {
     "start": "node server.mjs",
     "check": "node check.mjs",
-    "test": "node test-privacy.mjs && node test-honesty.mjs && node test-experience.mjs",
+    "test": "node test-privacy.mjs && node test-honesty.mjs && node test-experience.mjs && node test-workauth.mjs",
     "test:privacy": "node test-privacy.mjs",
     "test:honesty": "node test-honesty.mjs",
     "test:experience": "node test-experience.mjs",
-    "web": "node web/server.mjs"
+    "web": "node web/server.mjs",
+    "test:workauth": "node test-workauth.mjs"
   },
   "license": "MIT",
   "dependencies": {

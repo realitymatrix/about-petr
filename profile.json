@@ -2,7 +2,19 @@
   "name": "Petr Korolev",
   "headline": "AI / ML engineer: computer vision, 3D reconstruction, GPU/CUDA performance, real-time streaming, and agentic AI infrastructure",
   "location": "Burnaby, BC, Canada (Greater Vancouver)",
-  "status": "Open to work. Interests: computer vision, ML, 3D reconstruction / neural rendering, edge/inference optimization, agentic AI, AI evaluation, spatial AI. Open to remote-Canada, Greater-Vancouver onsite, and remote-US (TN-eligible).",
+  "status": "Open to work. Interests: computer vision, ML, 3D reconstruction / neural rendering, edge/inference optimization, agentic AI, AI evaluation, spatial AI. Open to remote-Canada, Greater-Vancouver onsite/hybrid, and US roles via TN. See work_authorization for details.",
+  "work_authorization": {
+    "summary": "Canadian citizen. Works in Canada without sponsorship; TN-eligible for the United States.",
+    "canada": "Authorized to work in Canada without sponsorship, as a Canadian citizen. Based in Burnaby, BC (Greater Vancouver): available for remote-Canada, and for on-site or hybrid roles across Greater Vancouver with no relocation needed.",
+    "united_states": "TN-eligible. As a Canadian citizen with a B.Eng, Petr can obtain TN status under USMCA (commonly called a TN visa) for qualifying professional roles (the Engineer and Computer Systems Analyst categories both fit his background). TN is granted at the port of entry on presentation of an employer support letter: there is no H-1B lottery, no annual cap, and processing is typically days to weeks rather than months, which makes a US hire materially faster and cheaper than sponsoring most other candidates. Clean background.",
+    "us_caveats": "Stated accurately: TN is technically a status granted at entry rather than a visa stamp (Canadians do not apply at a consulate), though it is commonly called a TN visa. Petr does not currently hold US work authorization; TN would be obtained upon an offer. TN is employer- and role-specific (a new employer means a new TN), is granted at the discretion of the CBP officer at entry, and is a nonimmigrant status renewable in 3-year increments. It is not a green card and does not by itself confer permanent residence.",
+    "open_to": [
+      "Remote (Canada)",
+      "Greater Vancouver: on-site or hybrid, no relocation required",
+      "United States: relocation via TN, or remote-US where the employer supports it"
+    ],
+    "proof_tier": "reference"
+  },
   "summary": "Software engineer with 7+ years in industry (since 2018), spanning production computer vision, 3D machine perception, GPU performance engineering, and, most recently, agentic-AI infrastructure. The arc: QA tester at Unity (2018), then five years as a Sr. SDET building computer-vision defect detection and evaluation/quality-gate systems in an FDA-regulated pipeline at Align Technology, and since 2026 founder of Spacial Intelligence Labs. Built a shipped video-to-3D reconstruction product with a live WebGL viewer and a real-time WebRTC streaming pipeline, whose GPU core is ~5,000 lines of hand-written CUDA C++ across 25 kernels (hash-table TSDF, on-device marching cubes, GPU geometry solvers), with TensorRT engines tuned on NVIDIA Blackwell. Open-sourced a consent plane for AI agents (an MCP consent gateway, a human-in-the-loop file broker, and a small tool-use protocol).",
   "contact": {
     "email": "peterkorolev95@gmail.com",

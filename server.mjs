@@ -32,6 +32,8 @@ const tools = [
     inputSchema: { type: "object", properties: {} } },
   { name: "verify_skill", description: "Attest a specific skill or claim WITH PROOF. Given a skill or keyword, returns the matching skills, the projects that evidence them, the proof tier, evidence links, and any honesty caveats. Returns an honest 'no evidence found' if the claim is not backed.",
     inputSchema: { type: "object", properties: { skill: { type: "string" } }, required: ["skill"] } },
+  { name: "get_work_authorization", description: "Petr's right to work: Canada (citizen, no sponsorship needed) and the United States (TN-eligible under USMCA), including honest caveats about how TN actually works.",
+    inputSchema: { type: "object", properties: {} } },
   { name: "assess_fit", description: "Given a job description or a list of required skills, return which of Petr's verified capabilities and projects match (with evidence), plus an honest note about which requirements are NOT evidenced.",
     inputSchema: { type: "object", properties: { job_description: { type: "string" } }, required: ["job_description"] } },
   { name: "search", description: "Free-text search across Petr's profile, experience, projects, and skills.",
@@ -56,9 +58,11 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
   const { name, arguments: args = {} } = req.params;
 
   if (name === "get_profile") {
-    return json({ name: P.name, headline: P.headline, location: P.location, status: P.status, summary: P.summary,
+    return json({ name: P.name, headline: P.headline, location: P.location, status: P.status,
+      work_authorization: P.work_authorization, summary: P.summary,
       contact: P.contact, education: P.education, proof_tiers: P.proof_tiers, honesty_notes: P.honesty_notes });
   }
+  if (name === "get_work_authorization") return json(P.work_authorization);
   if (name === "list_experience") return json(P.experience);
   if (name === "list_projects") {
     return json(P.projects.map((p) => ({ name: p.name, role: p.role, summary: p.summary, proof_tier: p.proof_tier, evidence: p.evidence })));
@@ -89,7 +93,19 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
       return { s, hits };
     }).filter((x) => x.hits.length > 0).sort((a, b) => b.hits.length - a.hits.length);
     const matched = scored.map((x) => ({ skill: x.s.skill, matched_terms: x.hits, proof_tier: x.s.proof_tier, note: x.s.note, evidence: projectsFor(x.s.evidence_projects) }));
+    // Work authorization is usually a hard gate, so answer it before skills.
+    const usRole = /\b(united states|u\.s\.|usa|us-based|onsite in the us|h-1b|h1b|visa|sponsor|work authorization|green card|citizen)\b/.test(jd)
+      || /\b(california|new york|seattle|austin|boston|texas|washington|san francisco|bay area|remote \(us\)|us remote)\b/.test(jd);
+    const caRole = /\b(canada|canadian|vancouver|burnaby|toronto|ottawa|montreal|bc\b|british columbia)\b/.test(jd);
     return json({
+      work_authorization: {
+        ...P.work_authorization,
+        relevance: usRole
+          ? "This description looks US-based or mentions work authorization: Petr is a Canadian citizen and TN-eligible under USMCA, so he needs no lottery or cap, but he does not currently hold US authorization and would obtain TN on an offer."
+          : caRole
+            ? "This description looks Canada-based: Petr is a Canadian citizen in Greater Vancouver and needs no sponsorship."
+            : "Location not detected in the description. Petr works in Canada without sponsorship and is TN-eligible for the US.",
+      },
       matched_capabilities: matched,
       guidance: "These are Petr's capabilities that overlap the description, each with proof. This is a keyword overlap, not a judgment: the querying agent should reason about fit, and should treat any requirement not appearing above as an honest gap. See honesty_notes for known limitations.",
       honesty_notes: P.honesty_notes
@@ -101,6 +117,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     return json({
       query: args.query,
       profile: hit({ h: P.headline, s: P.summary, st: P.status }) ? { headline: P.headline, summary: P.summary } : undefined,
+      work_authorization: hit(P.work_authorization) ? P.work_authorization : undefined,
       experience: P.experience.filter(hit),
       projects: P.projects.filter(hit).map((p) => ({ name: p.name, summary: p.summary, proof_tier: p.proof_tier, evidence: p.evidence })),
       skills: P.skills.filter(hit).map((s) => ({ skill: s.skill, proof_tier: s.proof_tier, evidenced_by: s.evidence_projects }))
