@@ -90,36 +90,71 @@ function parseSession(c) {
   return { sess, tokenId };
 }
 
+const OG_META = `
+  <meta property="og:title" content="Ask about Petr Korolev">
+  <meta property="og:description" content="An AI agent grounded in attested, proof-linked experience data. It cites evidence, surfaces honest gaps, and never embellishes. Invite-only.">
+  <meta property="og:image" content="https://ask.petrkorolev.com/og.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Ask an evidence-grounded AI agent about Petr Korolev's experience.">
+  <meta name="theme-color" content="#2e5e82">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">`;
+
+const PUBLIC_PATHS = new Set(["/status", "/favicon.svg", "/og.png", "/robots.txt"]);
+
 app.use((req, res, next) => {
-  if (req.path === "/status") return next();
+  if (PUBLIC_PATHS.has(req.path)) return next();
+  if (req.path === "/api/redeem" && req.method === "POST") return next();
   // Existing valid session?
   if (parseSession(req.headers.cookie)) return next();
-  // Token redemption (first visit)
-  const tok = parseToken(req.query.t);
-  if (tok) {
-    const already = redeemed.get(tok.id);
-    if (already) { // token already bound to another browser
-      return res.status(403).type("text/plain").send("This invite link was already used in another browser session. Ask Petr for a fresh link.");
-    }
-    const sess = crypto.randomBytes(12).toString("hex");
-    redeemed.set(tok.id, { session: sess, exp: tok.exp, label: tok.label });
-    console.log(`[ask-petr] token redeemed: id=${tok.id} label=${tok.label}`);
-    const payload = `${sess}.${tok.id}.${tok.exp}`;
-    res.setHeader("Set-Cookie",
-      `apsess=${encodeURIComponent(payload + "~" + hmac(payload))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor((tok.exp - Date.now()) / 1000)}`);
-    return res.redirect("/"); // drop the token from the URL bar
+  // Invite link visited: serve a JS interstitial instead of redeeming on GET.
+  // Link-preview scrapers (Slack/LinkedIn/WhatsApp) prefetch URLs but do not run
+  // JS, so they see the OG card and the token survives for the human click.
+  if (req.query.t && parseToken(req.query.t)) {
+    return res.status(200).type("text/html").send(
+      `<!doctype html><html lang="en"><meta charset="utf-8">
+       <meta name="viewport" content="width=device-width, initial-scale=1">
+       <title>Ask about Petr Korolev</title>${OG_META}
+       <body style="font-family:system-ui;max-width:34rem;margin:15vh auto;padding:0 1rem;color:#1e242b">
+       <h1 style="font-size:1.3rem">Opening your invite&hellip;</h1>
+       <p id="m">One moment.</p>
+       <script>
+       fetch("/api/redeem",{method:"POST",headers:{"Content-Type":"application/json"},
+         body:JSON.stringify({t:new URLSearchParams(location.search).get("t")})})
+        .then(r=>r.json().then(j=>({ok:r.ok,j})))
+        .then(({ok,j})=>{ if(ok) location.replace("/"); else document.getElementById("m").textContent=j.error||"This invite is no longer valid."; })
+        .catch(()=>document.getElementById("m").textContent="Something went wrong. Try reloading.");
+       </script></body></html>`);
   }
   if (req.path === "/" || req.path === "/index.html") {
     return res.status(401).type("text/html").send(
-      `<!doctype html><meta charset="utf-8"><title>Ask about Petr Korolev</title>
+      `<!doctype html><html lang="en"><meta charset="utf-8">
+       <meta name="viewport" content="width=device-width, initial-scale=1">
+       <title>Ask about Petr Korolev</title>${OG_META}
        <body style="font-family:system-ui;max-width:34rem;margin:15vh auto;padding:0 1rem;color:#1e242b">
        <h1 style="font-size:1.3rem">This site is invite-only.</h1>
        <p>Access requires a personal invite link from Petr Korolev. Links are single-session
        and expire 24 hours after they are issued.</p>
-       <p>Request one: <a href="mailto:peterkorolev95@gmail.com">peterkorolev95@gmail.com</a></p></body>`);
+       <p>Request one: <a href="mailto:peterkorolev95@gmail.com">peterkorolev95@gmail.com</a></p></body></html>`);
   }
   return res.status(401).json({ error: "Invite token required." });
 });
+
+// Redemption endpoint: called by the interstitial's JS (never by scrapers).
+app.post("/api/redeem", (req, res) => {
+  const tok = parseToken(req.body?.t);
+  if (!tok) return res.status(401).json({ error: "This invite link is invalid or has expired (links last 24 hours)." });
+  if (redeemed.get(tok.id)) return res.status(403).json({ error: "This invite link was already used in another browser session. Ask Petr for a fresh link." });
+  const sess = crypto.randomBytes(12).toString("hex");
+  redeemed.set(tok.id, { session: sess, exp: tok.exp, label: tok.label });
+  console.log(`[ask-petr] token redeemed: id=${tok.id} label=${tok.label}`);
+  const payload = `${sess}.${tok.id}.${tok.exp}`;
+  res.setHeader("Set-Cookie",
+    `apsess=${encodeURIComponent(payload + "~" + hmac(payload))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor((tok.exp - Date.now()) / 1000)}`);
+  res.json({ ok: true });
+});
+
+app.get("/robots.txt", (_req, res) => res.type("text/plain").send("User-agent: *\nDisallow: /\n"));
 
 // Periodic cleanup of expired redemptions
 setInterval(() => { const now = Date.now(); for (const [k, v] of redeemed) if (v.exp < now) redeemed.delete(k); }, 60 * 60 * 1000).unref();
