@@ -25,10 +25,23 @@
   main { flex: 1; width: 100%; max-width: 44rem; margin: 0 auto; padding: 0 1rem 1rem; }
   #log { display: flex; flex-direction: column; gap: .8rem; padding: .5rem 0 1rem; }
   .msg { padding: .75rem 1rem; border-radius: 10px; max-width: 92%;
-         font-family: system-ui, sans-serif; font-size: .95rem; white-space: pre-wrap; }
-  .user { align-self: flex-end; background: var(--accent); color: var(--accent-ink); }
+         font-family: system-ui, sans-serif; font-size: .95rem; }
+  .user { align-self: flex-end; background: var(--accent); color: var(--accent-ink);
+          white-space: pre-wrap; }
   .agent { align-self: flex-start; background: var(--card); border: 1px solid var(--line); }
-  .agent.err { border-color: #b3554d; color: #b3554d; }
+  .agent.err { border-color: #b3554d; color: #b3554d; white-space: pre-wrap; }
+  .agent p { margin: 0 0 .45rem; } .agent p:last-child { margin-bottom: 0; }
+  .agent p.mh { font-weight: 700; margin-top: .5rem; }
+  .agent ul, .agent ol { margin: 0 0 .45rem 1.25rem; padding: 0; }
+  .agent li { margin: .15rem 0; }
+  .agent code { background: var(--chip); border: 1px solid var(--line); border-radius: 4px;
+                padding: .05rem .3rem; font: .85em ui-monospace, monospace; }
+  .agent pre { background: var(--chip); border: 1px solid var(--line); border-radius: 8px;
+               padding: .6rem .8rem; margin: .3rem 0 .5rem; overflow-x: auto; }
+  .agent pre code { background: none; border: 0; padding: 0; font-size: .82em;
+                    white-space: pre; }
+  .agent a { color: var(--accent); word-break: break-all; }
+  .agent strong { font-weight: 700; }
   form { position: sticky; bottom: 0; background: var(--bg); padding: .6rem 0 1.2rem;
          display: flex; gap: .5rem; }
   input { flex: 1; padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 8px;
@@ -108,10 +121,48 @@
 const log = document.getElementById("log"), f = document.getElementById("f"),
       q = document.getElementById("q"), send = document.getElementById("send");
 const history = [];
+// Minimal, escape-first markdown renderer for agent output (no external libs).
+// HTML is escaped BEFORE any markdown transforms, so model output cannot inject markup.
+function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function inlineMd(s) {
+  return s
+    .replace(/`([^`\n]+)`/g, (_, c) => "<code>" + c + "</code>")
+    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,;:!?]|$)/g, "$1<em>$2</em>")
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+function renderMd(text) {
+  const parts = esc(text).split(/```(?:[a-zA-Z0-9_-]*)\n?/); // alternating prose / code
+  let html = "";
+  for (let i = 0; i < parts.length; i++) {
+    if (i % 2 === 1) { html += "<pre><code>" + parts[i].replace(/\n$/, "") + "</code></pre>"; continue; }
+    const lines = parts[i].split("\n");
+    let inList = false, listTag = "ul";
+    for (const raw of lines) {
+      const line = raw.trimEnd();
+      const ul = /^\s*[-*•]\s+(.*)/.exec(line);
+      const ol = /^\s*(\d+)[.)]\s+(.*)/.exec(line);
+      const h = /^(#{1,4})\s+(.*)/.exec(line);
+      if (ul || ol) {
+        const tag = ul ? "ul" : "ol";
+        if (!inList || listTag !== tag) { if (inList) html += "</" + listTag + ">"; html += "<" + tag + ">"; inList = true; listTag = tag; }
+        html += "<li>" + inlineMd(ul ? ul[1] : ol[2]) + "</li>";
+        continue;
+      }
+      if (inList) { html += "</" + listTag + ">"; inList = false; }
+      if (h) { html += "<p class=\"mh\">" + inlineMd(h[2]) + "</p>"; continue; }
+      if (line === "") { html += "<br>"; continue; }
+      html += "<p>" + inlineMd(line) + "</p>";
+    }
+    if (inList) html += "</" + listTag + ">";
+  }
+  return html.replace(/(<br>)+$/,"").replace(/^(<br>)+/,"");
+}
 function add(role, text, err) {
   const d = document.createElement("div");
   d.className = "msg " + (role === "user" ? "user" : "agent" + (err ? " err" : ""));
-  d.textContent = text;
+  if (role === "agent" && !err) d.innerHTML = renderMd(text);
+  else d.textContent = text;
   log.appendChild(d);
   d.scrollIntoView({ behavior: "smooth", block: "end" });
 }
