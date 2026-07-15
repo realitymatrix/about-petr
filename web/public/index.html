@@ -44,6 +44,15 @@
   .chip:hover { color: var(--ink); border-color: var(--accent); }
   footer { text-align: center; color: var(--muted); font: .78rem system-ui, sans-serif;
            padding: 0 1rem 1.4rem; }
+  #rules { max-width: 40rem; margin: 1.1rem auto 0; text-align: left;
+           font-family: system-ui, sans-serif; }
+  #rules summary { cursor: pointer; text-align: center; color: var(--accent);
+                   font-size: .88rem; }
+  #rules .rules-body { margin-top: .7rem; border: 1px solid var(--line);
+                       border-radius: 10px; background: var(--card); padding: .9rem 1rem; }
+  #rules .rules-note { color: var(--muted); font-size: .8rem; margin-bottom: .6rem; }
+  #rules pre { white-space: pre-wrap; font: .78rem/1.5 ui-monospace, monospace;
+               max-height: 22rem; overflow-y: auto; }
 </style>
 </head>
 <body>
@@ -58,6 +67,15 @@
     <span class="chip">What can be verified publicly right now?</span>
     <span class="chip">What are his honest gaps?</span>
   </div>
+  <details id="rules">
+    <summary>How this agent is instructed &mdash; read its actual rules</summary>
+    <div class="rules-body">
+      <p class="rules-note">This is the verbatim system instruction the agent runs under
+      (the attested profile data it is grounded in is withheld by design; its SHA-256
+      integrity hash is shown so the data cannot be changed silently).</p>
+      <pre id="rules-text">Loading&hellip;</pre>
+    </div>
+  </details>
 </header>
 <main><div id="log"></div></main>
 <form id="f">
@@ -110,6 +128,15 @@ async function ask(text) {
   send.disabled = false; q.focus();
 }
 f.addEventListener("submit", (e) => { e.preventDefault(); if (q.value.trim()) ask(q.value.trim()); });
+const rules = document.getElementById("rules");
+rules.addEventListener("toggle", async () => {
+  if (!rules.open || rules.dataset.loaded) return;
+  try {
+    const r = await fetch("/system");
+    document.getElementById("rules-text").textContent = await r.text();
+    rules.dataset.loaded = "1";
+  } catch (e) { document.getElementById("rules-text").textContent = "Failed to load: " + e.message; }
+});
 const evdlg = document.getElementById("evdlg");
 document.getElementById("reqev").addEventListener("click", (e) => { e.preventDefault(); evdlg.showModal(); });
 document.getElementById("evform").addEventListener("submit", async (e) => {
