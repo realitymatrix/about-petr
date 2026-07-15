@@ -15,7 +15,7 @@ const PROFILE_SHA = crypto.createHash("sha256").update(PROFILE_RAW).digest("hex"
 
 const PROJECT = process.env.GOOGLE_CLOUD_PROJECT || "openstrate-agentic-workflow";
 const LOCATION = process.env.VERTEX_LOCATION || "us-west1";
-const MODEL = process.env.VERTEX_MODEL || "gemini-2.0-flash";
+const MODEL = process.env.VERTEX_MODEL || "gemini-2.5-flash";
 
 const SYSTEM = `You are the "About Petr" agent: you answer questions about Petr Korolev's
 professional experience for recruiters, hiring managers, and collaborators.

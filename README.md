@@ -141,7 +141,7 @@ gcloud run deploy ask-petr \
   --region us-west1 \
   --allow-unauthenticated \
   --max-instances 1 \
-  --set-env-vars VERTEX_LOCATION=us-west1,VERTEX_MODEL=gemini-2.0-flash,TOKEN_SECRET=$(cat ~/.ask-petr-secret)
+  --set-env-vars VERTEX_LOCATION=us-west1,VERTEX_MODEL=gemini-2.5-flash,TOKEN_SECRET=$(cat ~/.ask-petr-secret)
 ```
 
 The Cloud Run service account needs `roles/aiplatform.user`. Guardrails: 16kb body limit,
