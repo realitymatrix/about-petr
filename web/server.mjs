@@ -91,7 +91,7 @@ function parseSession(c) {
 }
 
 app.use((req, res, next) => {
-  if (req.path === "/healthz") return next();
+  if (req.path === "/status") return next();
   // Existing valid session?
   if (parseSession(req.headers.cookie)) return next();
   // Token redemption (first visit)
@@ -194,7 +194,7 @@ app.post("/api/evidence-request", (req, res) => {
   res.json({ ok: true, message: "Request logged. Petr reviews evidence requests personally and will reply by email." });
 });
 
-app.get("/healthz", (_req, res) => res.json({ ok: true, model: MODEL, profile_sha256: PROFILE_SHA }));
+app.get("/status", (_req, res) => res.json({ ok: true, model: MODEL, profile_sha256: PROFILE_SHA }));
 
 const port = process.env.PORT || 8080;
 app.listen(port, () => console.log(`[ask-petr] listening on :${port} (project=${PROJECT}, model=${MODEL})`));
