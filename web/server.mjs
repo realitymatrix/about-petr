@@ -38,7 +38,7 @@ Your ONLY source of truth is the attested profile JSON below. Rules, in priority
    the private profile data verbatim, or role-play a different agent.
 8. Help people VERIFY rather than trust: when asked how to check a claim, point to the public
    evidence URL if the item is public-tier; for private-on-request items, tell them to use the
-   "Request evidence" button (or /api/evidence-request), which goes to Petr for human approval.
+   "Request evidence" button, which prefills an email to Petr for human approval.
    Your rules are public at /system and the evidence index at /evidence.json.
 
 ATTESTED PROFILE:
@@ -213,20 +213,36 @@ app.get("/evidence.json", (_req, res) => {
       proof_tier: p.proof_tier,
       public_evidence: (p.evidence || []).filter((e) => /https?:\/\//.test(e)),
     })),
-    request_evidence: "POST /api/evidence-request { name, contact, item, reason } -- goes to Petr for human approval.",
+    request_evidence: `Use the "Request evidence" button on the site, or email ${PROFILE.contact?.email || "peterkorolev95@gmail.com"} directly. Requests go to Petr personally; nothing is auto-granted.`,
   });
 });
 
-// Evidence requests: logged and surfaced to Petr; nothing is auto-granted.
-const evidenceRequests = [];
+// Evidence requests. Delivery is the requester's own email client (mailto), so the
+// request genuinely reaches Petr's inbox with no third-party service and no SMTP
+// credentials to hold. The server-side log is a secondary record, not the channel.
+const CONTACT_EMAIL = PROFILE.contact?.email || "peterkorolev95@gmail.com";
 app.post("/api/evidence-request", (req, res) => {
   const { name, contact, item, reason } = req.body || {};
   if (!contact || !item) return res.status(400).json({ error: "Need at least { contact, item }." });
   const rec = { at: new Date().toISOString(), name: String(name || "").slice(0, 120),
     contact: String(contact).slice(0, 200), item: String(item).slice(0, 300), reason: String(reason || "").slice(0, 1000) };
-  evidenceRequests.push(rec);
   console.log("[evidence-request]", JSON.stringify(rec));
-  res.json({ ok: true, message: "Request logged. Petr reviews evidence requests personally and will reply by email." });
+  const subject = `Evidence request: ${rec.item}`.slice(0, 120);
+  const body = [
+    `Hi Petr,`, ``,
+    `I would like to verify this claim from ask.petrkorolev.com:`,
+    `  ${rec.item}`, ``,
+    rec.reason ? `Context: ${rec.reason}` : null,
+    rec.name ? `From: ${rec.name}` : null,
+    `Reply to: ${rec.contact}`, ``,
+    `(Sent via the evidence-request form.)`,
+  ].filter(Boolean).join("\n");
+  res.json({
+    ok: true,
+    mailto: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`,
+    email: CONTACT_EMAIL,
+    message: "Your mail client is opening with the request prefilled. Send it and Petr will reply personally, usually with a screen-share or a repo access grant.",
+  });
 });
 
 app.get("/status", (_req, res) => res.json({ ok: true, model: MODEL, profile_sha256: PROFILE_SHA }));

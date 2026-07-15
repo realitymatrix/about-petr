@@ -112,8 +112,9 @@
 </footer>
 <dialog id="evdlg" style="border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:26rem;padding:1.2rem;font-family:system-ui,sans-serif">
   <h3 style="margin-bottom:.6rem;font-size:1.05rem">Request private evidence</h3>
-  <p style="font-size:.85rem;color:var(--muted);margin-bottom:.8rem">Goes to Petr for human
-    approval (screen-share or access grant). Nothing is auto-granted.</p>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:.8rem">Submitting opens your own
+    mail client with the request prefilled and addressed to Petr, so it lands in his inbox.
+    He reviews every request personally (screen-share or access grant). Nothing is auto-granted.</p>
   <form id="evform" method="dialog" style="display:flex;flex-direction:column;gap:.5rem;position:static;padding:0">
     <input id="ev-name" placeholder="Your name" style="width:100%">
     <input id="ev-contact" placeholder="Your email *" required style="width:100%">
@@ -216,7 +217,10 @@ document.getElementById("evform").addEventListener("submit", async (e) => {
       body: JSON.stringify({ name: document.getElementById("ev-name").value.trim(), contact, item,
         reason: document.getElementById("ev-reason").value.trim() }) });
     const j = await r.json();
-    add("agent", j.ok ? "Evidence request sent. " + j.message : "Error: " + (j.error || r.status), !j.ok);
+    if (!j.ok) { add("agent", "Error: " + (j.error || r.status), true); return; }
+    if (j.mailto) window.location.href = j.mailto; // hand off to their mail client
+    add("agent", j.message + "\n\nIf your mail client did not open, email " + (j.email || "peterkorolev95@gmail.com") +
+      " directly with what you want verified.");
   } catch (err) { add("agent", "Error sending request: " + err.message, true); }
 });
 document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => ask(c.textContent)));
