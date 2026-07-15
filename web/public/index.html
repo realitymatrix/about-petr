@@ -64,8 +64,28 @@
   <input id="q" placeholder="Ask about Petr's experience..." maxlength="2000" autocomplete="off">
   <button id="send" type="submit">Ask</button>
 </form>
-<footer>Answers come from attested data with proof tiers; the agent is instructed never to
-  embellish. Contact: peterkorolev95@gmail.com</footer>
+<footer>
+  Don't trust this agent — audit it: <a href="/system">the rules it runs under</a> ·
+  <a href="/evidence.json">evidence index with proof tiers</a> ·
+  <a href="#" id="reqev">request private evidence</a><br>
+  Answers are grounded in attested data (integrity-hashed; see /system).
+  Contact: peterkorolev95@gmail.com
+</footer>
+<dialog id="evdlg" style="border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);max-width:26rem;padding:1.2rem;font-family:system-ui,sans-serif">
+  <h3 style="margin-bottom:.6rem;font-size:1.05rem">Request private evidence</h3>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:.8rem">Goes to Petr for human
+    approval (screen-share or access grant). Nothing is auto-granted.</p>
+  <form id="evform" method="dialog" style="display:flex;flex-direction:column;gap:.5rem;position:static;padding:0">
+    <input id="ev-name" placeholder="Your name" style="width:100%">
+    <input id="ev-contact" placeholder="Your email *" required style="width:100%">
+    <input id="ev-item" placeholder="What do you want to verify? *" required style="width:100%">
+    <input id="ev-reason" placeholder="Context (role, company)" style="width:100%">
+    <div style="display:flex;gap:.5rem;justify-content:flex-end">
+      <button value="cancel" formnovalidate style="background:var(--chip);color:var(--ink)">Cancel</button>
+      <button id="ev-send" value="send">Send request</button>
+    </div>
+  </form>
+</dialog>
 <script>
 const log = document.getElementById("log"), f = document.getElementById("f"),
       q = document.getElementById("q"), send = document.getElementById("send");
@@ -90,6 +110,22 @@ async function ask(text) {
   send.disabled = false; q.focus();
 }
 f.addEventListener("submit", (e) => { e.preventDefault(); if (q.value.trim()) ask(q.value.trim()); });
+const evdlg = document.getElementById("evdlg");
+document.getElementById("reqev").addEventListener("click", (e) => { e.preventDefault(); evdlg.showModal(); });
+document.getElementById("evform").addEventListener("submit", async (e) => {
+  if (e.submitter && e.submitter.value === "cancel") return;
+  const contact = document.getElementById("ev-contact").value.trim(),
+        item = document.getElementById("ev-item").value.trim();
+  if (!contact || !item) return;
+  try {
+    const r = await fetch("/api/evidence-request", { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: document.getElementById("ev-name").value.trim(), contact, item,
+        reason: document.getElementById("ev-reason").value.trim() }) });
+    const j = await r.json();
+    add("agent", j.ok ? "Evidence request sent. " + j.message : "Error: " + (j.error || r.status), !j.ok);
+  } catch (err) { add("agent", "Error sending request: " + err.message, true); }
+});
 document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => ask(c.textContent)));
 // form is outside <main> for sticky layout; move it visually inside
 document.querySelector("main").appendChild(f);
