@@ -66,16 +66,19 @@ if (!SECRET) console.error("[ask-petr] WARNING: TOKEN_SECRET unset; all access w
 const hmac = (s) => crypto.createHmac("sha256", SECRET).update(s).digest("base64url");
 const redeemed = new Map(); // tokenId -> { session, exp, label }
 
+// mode "s" = single-session personal invite (24h, first browser binds).
+// mode "m" = application link (90d, multi-session, stateless so it survives
+//            redeploys; forwarding inside a hiring team is the intended use).
 function parseToken(t) {
-  const m = /^([a-f0-9]{12})\.([a-zA-Z0-9_-]{0,32})\.(\d{10,16})\.([A-Za-z0-9_-]{20,})$/.exec(t || "");
+  const m = /^([a-f0-9]{12})\.([a-zA-Z0-9_-]{0,32})\.(\d{10,16})\.([sm])\.([A-Za-z0-9_-]{20,})$/.exec(t || "");
   if (!m) return null;
-  const [, id, label, expStr, sig] = m;
+  const [, id, label, expStr, mode, sig] = m;
   try {
-    if (!SECRET || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(hmac(`${id}.${label}.${expStr}`)))) return null;
+    if (!SECRET || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(hmac(`${id}.${label}.${expStr}.${mode}`)))) return null;
   } catch { return null; }
   const exp = Number(expStr);
   if (Date.now() > exp) return null;
-  return { id, label, exp };
+  return { id, label, exp, mode };
 }
 function parseSession(c) {
   const m = /(?:^|;\s*)apsess=([^;]+)/.exec(c || "");
@@ -83,11 +86,12 @@ function parseSession(c) {
   const [payload, sig] = decodeURIComponent(m[1]).split("~");
   if (!payload || !sig || !SECRET) return null;
   try { if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(hmac(payload)))) return null; } catch { return null; }
-  const [sess, tokenId, expStr] = payload.split(".");
+  const [sess, tokenId, expStr, mode] = payload.split(".");
   if (Date.now() > Number(expStr)) return null;
+  if (mode === "m") return { sess, tokenId, mode }; // signed cookie is sufficient; no server state
   const r = redeemed.get(tokenId);
   if (!r || r.session !== sess) return null;
-  return { sess, tokenId };
+  return { sess, tokenId, mode };
 }
 
 const OG_META = `
@@ -143,12 +147,14 @@ app.use((req, res, next) => {
 // Redemption endpoint: called by the interstitial's JS (never by scrapers).
 app.post("/api/redeem", (req, res) => {
   const tok = parseToken(req.body?.t);
-  if (!tok) return res.status(401).json({ error: "This invite link is invalid or has expired (links last 24 hours)." });
-  if (redeemed.get(tok.id)) return res.status(403).json({ error: "This invite link was already used in another browser session. Ask Petr for a fresh link." });
+  if (!tok) return res.status(401).json({ error: "This link is invalid or has expired. Ask Petr for a new one." });
   const sess = crypto.randomBytes(12).toString("hex");
-  redeemed.set(tok.id, { session: sess, exp: tok.exp, label: tok.label });
-  console.log(`[ask-petr] token redeemed: id=${tok.id} label=${tok.label}`);
-  const payload = `${sess}.${tok.id}.${tok.exp}`;
+  if (tok.mode === "s") { // personal invite: bind to the first browser only
+    if (redeemed.get(tok.id)) return res.status(403).json({ error: "This invite link was already used in another browser session. Ask Petr for a fresh link." });
+    redeemed.set(tok.id, { session: sess, exp: tok.exp, label: tok.label });
+  }
+  console.log(`[ask-petr] redeemed: id=${tok.id} label=${tok.label} mode=${tok.mode}`);
+  const payload = `${sess}.${tok.id}.${tok.exp}.${tok.mode}`;
   res.setHeader("Set-Cookie",
     `apsess=${encodeURIComponent(payload + "~" + hmac(payload))}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${Math.floor((tok.exp - Date.now()) / 1000)}`);
   res.json({ ok: true });
