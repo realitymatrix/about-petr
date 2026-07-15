@@ -3,7 +3,7 @@
   "headline": "AI / ML engineer: computer vision, 3D reconstruction, GPU/CUDA performance, real-time streaming, and agentic AI infrastructure",
   "location": "Burnaby, BC, Canada (Greater Vancouver)",
   "status": "Open to work. Interests: computer vision, ML, 3D reconstruction / neural rendering, edge/inference optimization, agentic AI, AI evaluation, spatial AI. Open to remote-Canada, Greater-Vancouver onsite, and remote-US (TN-eligible).",
-  "summary": "Founder-engineer with roughly six years across production computer vision, 3D machine perception, GPU performance engineering, and, most recently, agentic-AI infrastructure. Built a shipped video-to-3D reconstruction product with a live WebGL viewer and a real-time WebRTC streaming pipeline, whose GPU core is ~5,000 lines of hand-written CUDA C++ across 25 kernels (hash-table TSDF, on-device marching cubes, GPU geometry solvers), with TensorRT engines tuned on NVIDIA Blackwell. Open-sourced a consent plane for AI agents (an MCP consent gateway, a human-in-the-loop file broker, and a small tool-use protocol). Five prior years as an SDET designing computer-vision defect-detection algorithms and evaluation/quality-gate systems in an FDA-regulated pipeline.",
+  "summary": "Founder-engineer in industry since 2018 (7+ years) across production computer vision, 3D machine perception, GPU performance engineering, and, most recently, agentic-AI infrastructure. Built a shipped video-to-3D reconstruction product with a live WebGL viewer and a real-time WebRTC streaming pipeline, whose GPU core is ~5,000 lines of hand-written CUDA C++ across 25 kernels (hash-table TSDF, on-device marching cubes, GPU geometry solvers), with TensorRT engines tuned on NVIDIA Blackwell. Open-sourced a consent plane for AI agents (an MCP consent gateway, a human-in-the-loop file broker, and a small tool-use protocol). Five prior years as an SDET designing computer-vision defect-detection algorithms and evaluation/quality-gate systems in an FDA-regulated pipeline.",
   "contact": {
     "email": "peterkorolev95@gmail.com",
     "github": "https://github.com/realitymatrix",
@@ -43,14 +43,15 @@
       ]
     },
     {
-      "role": "Industrial Integration Engineer (Co-op)",
+      "role": "QA Tester, then Industrial Integration Engineer (3 co-op terms)",
       "org": "Unity Technologies",
-      "dates": "Sep 2019 - Mar 2020",
+      "dates": "2018 - 2020 (three 4-month co-op terms, first starting early 2018)",
       "location": "Port Coquitlam, BC",
-      "summary": "Embedded software and the first software test plan for patented heads-up-display / holographic AR hardware.",
+      "summary": "Three co-op terms: two as a QA tester (manual + automated testing), then a final term as an Industrial Integration Engineer building embedded C# software for patented heads-up-display hardware.",
       "highlights": [
-        "Built embedded software for patented heads-up-display hardware.",
-        "Authored the first software test plan for holographic augmented-reality applications."
+        "Two terms of manual and automated QA testing.",
+        "Final term (Sep 2019 - Mar 2020): built embedded software in C# for patented heads-up-display hardware and authored the first software test plan for holographic augmented-reality applications.",
+        "Start of an unbroken quality-engineering thread: QA tester (2018) to Sr. SDET in an FDA-regulated pipeline to founder shipping evaluation-gated ML systems."
       ]
     }
   ],
