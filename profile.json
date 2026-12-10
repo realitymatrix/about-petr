@@ -15,7 +15,7 @@
     ],
     "proof_tier": "reference"
   },
-  "summary": "Software engineer with 7+ years in industry (since 2018), spanning production computer vision, 3D machine perception, GPU performance engineering, and, most recently, agentic-AI infrastructure. The arc: QA tester at Unity (2018), then five years as a Sr. SDET building computer-vision defect detection and evaluation/quality-gate systems in an FDA-regulated pipeline at Align Technology, in 2026 founder of Spacial Intelligence Labs, and since September 2026 a software engineer at Digital Domain working on computer vision and machine learning for facial rigging and animation. Built a shipped video-to-3D reconstruction product with a live WebGL viewer and a real-time WebRTC streaming pipeline, whose GPU core is ~5,000 lines of hand-written CUDA C++ across 25 kernels (hash-table TSDF, on-device marching cubes, GPU geometry solvers), with TensorRT engines tuned on NVIDIA Blackwell. Open-sourced a consent plane for AI agents (an MCP consent gateway, a human-in-the-loop file broker, and a small tool-use protocol).",
+  "summary": "Software engineer with 7+ years in industry (since 2018), spanning production computer vision, 3D machine perception, GPU performance engineering, and, most recently, agentic-AI infrastructure. The arc: QA tester at Unity (2018), then five years as a Sr. SDET building computer-vision defect detection and evaluation/quality-gate systems in an FDA-regulated pipeline at Align Technology, in 2026 founder of Spacial Intelligence Labs, and since September 2026 a software engineer at Digital Domain working on computer vision and machine learning for facial rigging and animation. Built a shipped video-to-3D reconstruction product with a live WebGL viewer and a real-time WebRTC streaming pipeline, whose GPU core is ~5,000 lines of hand-written CUDA C++ across 25 kernels (hash-table TSDF, on-device marching cubes, GPU geometry solvers), with TensorRT engines tuned on NVIDIA Blackwell. Open-sourced a consent plane for AI agents (an MCP consent gateway, a human-in-the-loop file broker, and a small tool-use protocol). Sole author of an arXiv paper comparing CUDA C++, Rust and Triton on irregular GPU workloads, open-source contributor to NVIDIA's cuda-oxide (Rust for CUDA), whose upstream fix came out of that paper, and a member of the teenygrad open-source ML compiler organization.",
   "contact": {
     "email": "peterkorolev95@gmail.com",
     "github": "https://github.com/realitymatrix",
@@ -86,6 +86,68 @@
     }
   ],
   "projects": [
+    {
+      "name": "What Irregularity Costs: CUDA C++, Rust, and Triton on a Hash-Blocked GPU Workload",
+      "role": "Sole author (paper, arXiv:2608.08287, 2026)",
+      "summary": "Implements the same hash-blocked TSDF fusion kernel in CUDA C++, Rust (cuda-oxide) and Triton and benchmarks it on an irregular workload (open-addressed hash table, compare-exchange insertion, contended scatter) across 19 workloads on two GPUs (RTX 5070 Ti, RTX 5060). Relative to CUDA C++: Rust 0.96-1.18x on the regular stage and 1.02-3.33x on the irregular one; Triton 1.1-2.5x vs 11.2-31.7x. Rust's gap traced to L1 residency (28.9% vs 55.9% hit rate) caused by coherent-scope atomic loads; the work produced the upstream cuda-oxide fix (PR #695). Code and raw data are public.",
+      "tech": [
+        "CUDA C++",
+        "Rust",
+        "cuda-oxide",
+        "Triton",
+        "GPU benchmarking",
+        "TSDF",
+        "hash tables",
+        "atomics"
+      ],
+      "proof_tier": "public",
+      "evidence": [
+        "https://realitymatrix.github.io/what-irregularity-costs/",
+        "https://arxiv.org/abs/2608.08287",
+        "https://github.com/realitymatrix/what-irregularity-costs"
+      ]
+    },
+    {
+      "name": "cuda-oxide (NVIDIA/cuda-rust)",
+      "role": "Open-source contributor",
+      "summary": "Contributor to cuda-oxide, the SIMT kernel programming model in NVIDIA's CUDA platform for Rust. Merged PR #695 (Aug 2026): lowered scoped atomic loads/stores and memory fences to inline PTX in the MIR lowering, so kernels using DeviceAtomic load/store or fences build under libNVVM (--materialize-cubin) instead of failing on constructs libNVVM rejects.",
+      "tech": [
+        "Rust",
+        "CUDA",
+        "PTX",
+        "LLVM IR",
+        "libNVVM",
+        "compiler lowering"
+      ],
+      "proof_tier": "public",
+      "evidence": [
+        "https://github.com/NVIDIA/cuda-rust",
+        "https://github.com/NVIDIA/cuda-rust/pull/695"
+      ]
+    },
+    {
+      "name": "teenygrad",
+      "role": "Member, teenygrad open-source ML compiler organization",
+      "summary": "Member of the teenygrad GitHub organization (an open-source ML compiler in Rust/MLIR). Contributions include ONNX import checked against onnxruntime (conformance suite, 0 wrong answers), FoundationStereo lowerings, FunctionGemma on CUDA and RISC-V, Inkling-2-Mini (looped MoE) in teeny-llm, reduction/softmax correctness fixes in teeny-core/teeny-kernels, MLIR bitcast and shift lowerings, and open work on GGUF/GGML quantisation loading, native CUDA kernels and step graphs, a Qwen4-35B-A3B CUDA engine, and a WebAssembly kernel backend.",
+      "tech": [
+        "Rust",
+        "MLIR",
+        "CUDA",
+        "ONNX",
+        "WebAssembly",
+        "RISC-V",
+        "LLM inference",
+        "quantisation"
+      ],
+      "proof_tier": "public",
+      "evidence": [
+        "https://github.com/teenygrad",
+        "https://github.com/teenygrad/teenygrad/pulls?q=author%3Arealitymatrix",
+        "https://github.com/teenygrad/teeny/pulls?q=author%3Arealitymatrix",
+        "https://github.com/teenygrad/teenygrad/pull/161",
+        "https://github.com/teenygrad/teenygrad/pull/154"
+      ]
+    },
     {
       "name": "consent-gateway",
       "role": "Creator",
@@ -405,6 +467,24 @@
       ],
       "proof_tier": "public + private-on-request",
       "note": "CUDA C++ is hand-written kernel code (~5,025 lines, 25 kernels), not just library calls. See the honesty note: the C++ is CUDA C++, not broad systems C++."
+    },
+    {
+      "skill": "ML compilers / GPU compiler toolchains (MLIR, LLVM IR, PTX, Rust-for-CUDA)",
+      "evidence_projects": [
+        "cuda-oxide (NVIDIA/cuda-rust)",
+        "teenygrad",
+        "What Irregularity Costs: CUDA C++, Rust, and Triton on a Hash-Blocked GPU Workload"
+      ],
+      "proof_tier": "public"
+    },
+    {
+      "skill": "Rust (systems / GPU / compiler code)",
+      "evidence_projects": [
+        "cuda-oxide (NVIDIA/cuda-rust)",
+        "teenygrad",
+        "What Irregularity Costs: CUDA C++, Rust, and Triton on a Hash-Blocked GPU Workload"
+      ],
+      "proof_tier": "public"
     }
   ],
   "honesty_notes": [
@@ -414,5 +494,16 @@
     "Deep-learning computer-vision depth is primarily the founder period; the Align CV work was geometric/classical over 3D scan data.",
     "Go: experience building applications with Go and Python, not years of production Go (public OpenStrate repos are Python; the Go code is a private monorepo).",
     "Some of the strongest evidence (OpenStrate osn, the Go monorepo) is in private repositories, available for verification via screen-share or access grant on request."
+  ],
+  "publications": [
+    {
+      "title": "What Irregularity Costs: CUDA C++, Rust, and Triton on a Hash-Blocked GPU Workload",
+      "authors": [
+        "Petr Korolev"
+      ],
+      "year": 2026,
+      "venue": "arXiv:2608.08287 (cs.CV), preprint",
+      "url": "https://realitymatrix.github.io/what-irregularity-costs/"
+    }
   ]
 }
