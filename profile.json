@@ -2,7 +2,7 @@
   "name": "Petr Korolev",
   "headline": "AI / ML engineer: computer vision, 3D reconstruction, GPU/CUDA performance, real-time streaming, and agentic AI infrastructure",
   "location": "Burnaby, BC, Canada (Greater Vancouver)",
-  "status": "Employed at Digital Domain (since Sep 2026), working on computer vision and ML for facial rigging and animation. Not actively looking; open to conversations. See work_authorization for details.",
+  "status": "Employed at Digital Domain (since Sep 2026), working on computer vision and ML for facial rigging and animation. Interests outside work include CAD software and 3D printing. Not actively looking; open to conversations. See work_authorization for details.",
   "work_authorization": {
     "summary": "Canadian citizen. Works in Canada without sponsorship; TN-eligible for the United States.",
     "canada": "Authorized to work in Canada without sponsorship, as a Canadian citizen. Based in Burnaby, BC (Greater Vancouver): available for remote-Canada, and for on-site or hybrid roles across Greater Vancouver with no relocation needed.",
@@ -325,6 +325,31 @@
       "evidence": [
         "Proprietary to Align Technology; verifiable via professional references."
       ]
+    },
+    {
+      "name": "SWUX: parametric CAD in Rust, with its own slicer",
+      "role": "Creator (sole author)",
+      "summary": "A parametric CAD application in Rust (private repo, 1,000+ commits since Aug 2026): sketch, build and edit parts feature by feature in the browser or a desktop window, with assemblies, drawings, a GPU renderer, an OCCT-backed kernel and a native B-rep kernel being built against it (planar booleans checked field-by-field against OCCT on 1,610 cases and 3,000 fuzz cases). Includes its own slicer that cuts layers from exact B-rep surfaces (lines, arcs and splines, no intermediate mesh), writes true-arc G-code for Bambu Lab printers, and previews million-move prints on the GPU.",
+      "highlights": [
+        "New support structures for 3D printing: void supports (fill a pocket printed upside down with a single removable core, its exit direction found by sliding the overhang outline until clear of the part, with a grip tab to pull it out); structural ribs (thin breakaway walls built layer by layer from the bed, biting into the part's wall every 2.5 mm, with gussets bracing thin walls at their foot); a raft of spokes under each overhang so the overhang's first layer is never laid over air; and hugging walls for overhangs too close to a wall for regular supports.",
+        "Regular supports laid as continuous loops rather than lines: an axle housing's support went from 12,800 retractions to 470. Joined infill took another part from 25,000 retractions to 9,000.",
+        "Tree supports with merging, thickening branches and brims, Z anti-aliasing (lines ride the true surface by up to half a layer), sloped seams, and sequential multi-part plates.",
+        "Used to design real hardware, e.g. a hub drive with a lattice wheel, strain wave gear and frameless motor."
+      ],
+      "tech": [
+        "Rust",
+        "CAD / B-rep",
+        "OpenCASCADE (OCCT)",
+        "computational geometry",
+        "GPU rendering",
+        "slicing",
+        "G-code",
+        "3D printing"
+      ],
+      "proof_tier": "private-on-request",
+      "evidence": [
+        "Private repository realitymatrix/swux-rs: available on request (screen-share or access grant)"
+      ]
     }
   ],
   "skills": [
@@ -493,6 +518,13 @@
         "What Irregularity Costs: CUDA C++, Rust, and Triton on a Hash-Blocked GPU Workload"
       ],
       "proof_tier": "public"
+    },
+    {
+      "skill": "CAD software / B-rep geometry / slicing and support generation for 3D printing",
+      "evidence_projects": [
+        "SWUX: parametric CAD in Rust, with its own slicer"
+      ],
+      "proof_tier": "private-on-request"
     }
   ],
   "honesty_notes": [
@@ -502,7 +534,8 @@
     "Deep-learning computer-vision depth is primarily the founder period; the Align CV work was geometric/classical over 3D scan data.",
     "Go: experience building applications with Go and Python, not years of production Go (public OpenStrate repos are Python; the Go code is a private monorepo).",
     "Some of the strongest evidence (OpenStrate osn, the Go monorepo) is in private repositories, available for verification via screen-share or access grant on request.",
-    "The teenygrad vs llama.cpp Qwen4 numbers are self-measured on Petr's own hardware and not yet published in a public PR or repo; the raw tables are available on request. Without MTP the decode lead is modest (1.09-1.17x); the large decode lead (up to 1.83x) comes from multi-token prediction."
+    "The teenygrad vs llama.cpp Qwen4 numbers are self-measured on Petr's own hardware and not yet published in a public PR or repo; the raw tables are available on request. Without MTP the decode lead is modest (1.09-1.17x); the large decode lead (up to 1.83x) comes from multi-token prediction.",
+    "SWUX's support-fin mode is adapted from the MIT-licensed support-fins project; the void supports, structural ribs, spoke rafts, hugging walls and loop-laid supports are Petr's own. The repository is private, so this work is verifiable on request only."
   ],
   "publications": [
     {
