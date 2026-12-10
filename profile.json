@@ -139,13 +139,21 @@
         "LLM inference",
         "quantisation"
       ],
-      "proof_tier": "public",
+      "proof_tier": "public + private-on-request",
       "evidence": [
         "https://github.com/teenygrad",
         "https://github.com/teenygrad/teenygrad/pulls?q=author%3Arealitymatrix",
         "https://github.com/teenygrad/teeny/pulls?q=author%3Arealitymatrix",
         "https://github.com/teenygrad/teenygrad/pull/161",
-        "https://github.com/teenygrad/teenygrad/pull/154"
+        "https://github.com/teenygrad/teenygrad/pull/154",
+        "https://github.com/teenygrad/teenygrad/pull/484",
+        "https://github.com/teenygrad/teenygrad/pull/485",
+        "https://github.com/teenygrad/teenygrad/issues/481",
+        "llama.cpp comparison tables (self-measured): available on request"
+      ],
+      "highlights": [
+        "Qwen4-35B-A3B (35B MoE, 3B active) CUDA engine (teenygrad#485, #484, #486, draft): fused MoE expert GEMVs that read IQ3_S / IQ3_XXS / IQ4_XS quantised blocks directly with no dequantize pass; decode steps recorded and replayed as CUDA graphs (StepGraph, with node patching and segmented record/launch overlap); chunked prefill; KV cache spilling to pinned host memory for up to 1M-token context. About 161 tok/s greedy decode on one RTX 5070 Ti, measured on a busy machine and labelled in the PR as not a benchmark.",
+        "Benchmarked against llama.cpp (Dec 2026, self-measured, raw tables available on request) on the same machine and model: Qwen4-35B-A3B IQ3_M GGUF across an RTX 5070 Ti + RTX 5060, with llama.cpp run as llama-server with all layers on GPU, flash attention on, tensor split 82/18 and no speculative decoding; teeny at 131k context, llama.cpp at its 122,880-token maximum. Decode: 1.09-1.17x llama.cpp tok/s with plain decoding, 1.33-1.83x with multi-token prediction (MTP), e.g. 165 vs 90 tok/s at 116k context. Prompt reading (prefill): 1.04-1.21x on fresh prompts from 1k to 121k tokens, 1.09-1.17x on a growing conversation (2.1x on the first turn, where llama.cpp's first request was unusually slow) (about 6.2k new tokens per turn). Image prompts: first token 1.25-1.69x sooner (e.g. 0.591 s vs 0.996 s for 2,149 tokens) and 1.46-1.64x faster decode with MTP. teeny also kept serving at 123k-129k context, where the llama.cpp runs have no result."
       ]
     },
     {
@@ -493,7 +501,8 @@
     "No formal people-management or direct reports; experience is tech-lead / mentor, not manager.",
     "Deep-learning computer-vision depth is primarily the founder period; the Align CV work was geometric/classical over 3D scan data.",
     "Go: experience building applications with Go and Python, not years of production Go (public OpenStrate repos are Python; the Go code is a private monorepo).",
-    "Some of the strongest evidence (OpenStrate osn, the Go monorepo) is in private repositories, available for verification via screen-share or access grant on request."
+    "Some of the strongest evidence (OpenStrate osn, the Go monorepo) is in private repositories, available for verification via screen-share or access grant on request.",
+    "The teenygrad vs llama.cpp Qwen4 numbers are self-measured on Petr's own hardware and not yet published in a public PR or repo; the raw tables are available on request. Without MTP the decode lead is modest (1.09-1.17x); the large decode lead (up to 1.83x) comes from multi-token prediction."
   ],
   "publications": [
     {
