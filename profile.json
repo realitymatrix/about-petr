@@ -2,7 +2,7 @@
   "name": "Petr Korolev",
   "headline": "AI / ML engineer: computer vision, 3D reconstruction, GPU/CUDA performance, real-time streaming, and agentic AI infrastructure",
   "location": "Burnaby, BC, Canada (Greater Vancouver)",
-  "status": "Open to work. Interests: computer vision, ML, 3D reconstruction / neural rendering, edge/inference optimization, agentic AI, AI evaluation, spatial AI. Open to remote-Canada, Greater-Vancouver onsite/hybrid, and US roles via TN. See work_authorization for details.",
+  "status": "Employed at Digital Domain (since Sep 2026), working on computer vision and ML for facial rigging and animation. Not actively looking; open to conversations. See work_authorization for details.",
   "work_authorization": {
     "summary": "Canadian citizen. Works in Canada without sponsorship; TN-eligible for the United States.",
     "canada": "Authorized to work in Canada without sponsorship, as a Canadian citizen. Based in Burnaby, BC (Greater Vancouver): available for remote-Canada, and for on-site or hybrid roles across Greater Vancouver with no relocation needed.",
@@ -15,7 +15,7 @@
     ],
     "proof_tier": "reference"
   },
-  "summary": "Software engineer with 7+ years in industry (since 2018), spanning production computer vision, 3D machine perception, GPU performance engineering, and, most recently, agentic-AI infrastructure. The arc: QA tester at Unity (2018), then five years as a Sr. SDET building computer-vision defect detection and evaluation/quality-gate systems in an FDA-regulated pipeline at Align Technology, and since 2026 founder of Spacial Intelligence Labs. Built a shipped video-to-3D reconstruction product with a live WebGL viewer and a real-time WebRTC streaming pipeline, whose GPU core is ~5,000 lines of hand-written CUDA C++ across 25 kernels (hash-table TSDF, on-device marching cubes, GPU geometry solvers), with TensorRT engines tuned on NVIDIA Blackwell. Open-sourced a consent plane for AI agents (an MCP consent gateway, a human-in-the-loop file broker, and a small tool-use protocol).",
+  "summary": "Software engineer with 7+ years in industry (since 2018), spanning production computer vision, 3D machine perception, GPU performance engineering, and, most recently, agentic-AI infrastructure. The arc: QA tester at Unity (2018), then five years as a Sr. SDET building computer-vision defect detection and evaluation/quality-gate systems in an FDA-regulated pipeline at Align Technology, in 2026 founder of Spacial Intelligence Labs, and since September 2026 a software engineer at Digital Domain working on computer vision and machine learning for facial rigging and animation. Built a shipped video-to-3D reconstruction product with a live WebGL viewer and a real-time WebRTC streaming pipeline, whose GPU core is ~5,000 lines of hand-written CUDA C++ across 25 kernels (hash-table TSDF, on-device marching cubes, GPU geometry solvers), with TensorRT engines tuned on NVIDIA Blackwell. Open-sourced a consent plane for AI agents (an MCP consent gateway, a human-in-the-loop file broker, and a small tool-use protocol).",
   "contact": {
     "email": "peterkorolev95@gmail.com",
     "github": "https://github.com/realitymatrix",
@@ -29,9 +29,20 @@
   },
   "experience": [
     {
+      "role": "Software Engineer, Computer Vision & Machine Learning",
+      "org": "Digital Domain",
+      "dates": "Sep 2026 - Present",
+      "location": "Vancouver, BC",
+      "summary": "Computer vision and machine learning software engineering for facial rigging and animation.",
+      "highlights": [
+        "Builds CV/ML software for facial rigging and facial animation pipelines."
+      ],
+      "proof_tier": "reference"
+    },
+    {
       "role": "Founder & AI/ML Engineer",
       "org": "Spacial Intelligence Labs / OpenStrate",
-      "dates": "Feb 2026 - Present",
+      "dates": "Feb 2026 - Sep 2026",
       "location": "Burnaby, BC",
       "summary": "Built a machine-perception stack end to end: monocular video and images into 3D scenes, a WebGL viewer, a real-time WebRTC streaming pipeline, and an agent layer on top. Also built and open-sourced agent-governance infrastructure.",
       "highlights": [
